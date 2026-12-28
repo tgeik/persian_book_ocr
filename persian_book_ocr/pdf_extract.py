@@ -62,13 +62,15 @@ def _get_hazm_normalizer(use_hazm: bool = True):
 
 
 def normalize_persian(text: str, normalizer=None) -> str:
-    """Restore ZWNJs, apply NFKC, attach stray spaced diacritics, and optionally run hazm."""
+    """Restore ZWNJs, apply NFKC, optionally run hazm, and fix spaced diacritics / heh-hamza."""
     restored = restore_zwnj_before_nfkc(text)
     nfkc = unicodedata.normalize("NFKC", restored)
     if normalizer is not None:
         nfkc = normalizer.normalize(nfkc)
     # Attach combining diacritics that had a stray space/ZWNJ before them
     nfkc = re.sub(r"[ \t\u200c]+([\u064B-\u065F\u0670]+)", r"\1", nfkc)
+    # Convert Arabic Heh-with-Yeh-above (U+06C0, from U+FBA4/U+FBA5) to standard Persian هٔ
+    nfkc = re.sub(r"[ \t\u200c]*\u06c0", "\u0647\u0654", nfkc)
     return nfkc.strip()
 
 
