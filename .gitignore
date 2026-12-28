@@ -1,0 +1,16 @@
+# Python virtual environments & build artifacts
+gemini_ocr_env/
+*.egg-info/
+__pycache__/
+*.py[cod]
+build/
+dist/
+.env
+
+# Extracted book outputs
+*_extracted/
+
+# Legacy standalone scripts, personal runner & internal notes
+legacy/
+/run_example.py
+persian_book_ocr/TODO.txt

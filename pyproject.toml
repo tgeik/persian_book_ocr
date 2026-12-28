@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "persian_book_ocr"
+version = "0.1.0"
+description = "A robust, resumable, and cost-efficient Python package for converting scanned Persian books into text using the Gemini API."
+readme = "persian_book_ocr/README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "google-genai",
+    "Pillow",
+    "hazm",
+    "airium",
+    "pymupdf"
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["persian_book_ocr*"]
+
+[tool.setuptools.package-data]
+persian_book_ocr = ["*.txt", "ui_assets/*"]
+
+[project.scripts]
+persian-ocr = "persian_book_ocr.cli:main"
+persian-ocr-review = "persian_book_ocr.review:main"
+persian-pdf-extract = "persian_book_ocr.pdf_extract:main"
+
