@@ -6,7 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "persian_book_ocr"
 version = "0.1.0"
 description = "A robust, resumable, and cost-efficient Python package for converting scanned Persian books into text using the Gemini API."
-readme = "persian_book_ocr/README.md"
+readme = "README.md"
+license = "GPL-3.0-or-later"
 requires-python = ">=3.10"
 dependencies = [
     "google-genai",
