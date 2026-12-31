@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from google import genai
 from google.genai import types
 from ._term import c, style, confidence_color
+from ._norm import safe_hazm_normalize
 from .preprocess import preprocess_image
 
 
@@ -231,7 +232,7 @@ def process_directory(client: genai.Client, image_dir: Path, output_json: Path, 
                 
                 page_text = raw_text
                 if normalizer and raw_text:
-                    page_text = normalizer.normalize(raw_text)
+                    page_text = safe_hazm_normalize(raw_text, normalizer)
                     
                 if existing_page is None:
                     existing_page = {
@@ -267,7 +268,7 @@ def process_directory(client: genai.Client, image_dir: Path, output_json: Path, 
                     
                     fb_page_text = fb_raw_text
                     if normalizer and fb_raw_text:
-                        fb_page_text = normalizer.normalize(fb_raw_text)
+                        fb_page_text = safe_hazm_normalize(fb_raw_text, normalizer)
                         
                     # Overwrite with fallback output
                     existing_page["content"] = fb_page_text

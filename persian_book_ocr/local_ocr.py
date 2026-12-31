@@ -7,6 +7,7 @@ import numpy as np
 import PIL.Image
 
 from ._term import c, style
+from ._norm import safe_hazm_normalize
 from .preprocess import preprocess_image
 
 _SENTENCE_ENDERS = (".", "؟", "!", "»", ":", "…")
@@ -156,7 +157,7 @@ def _reconstruct_page(
 
     content = "\n\n".join(paras)
     if normalizer is not None and content:
-        content = normalizer.normalize(content)
+        content = safe_hazm_normalize(content, normalizer)
     return content, kept_lines
 
 
