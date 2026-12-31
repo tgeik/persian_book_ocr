@@ -9,37 +9,8 @@ from pydantic import BaseModel
 from google import genai
 from google.genai import types
 from ._term import c, style, confidence_color
+from .preprocess import preprocess_image
 
-
-def preprocess_image(image: PIL.Image.Image) -> PIL.Image.Image:
-    """
-    Applies a lightweight enhancement pipeline to improve OCR accuracy,
-    particularly for small diacritics like Hamza marks in old Persian manuscripts.
-
-    Steps:
-        1. Normalize to RGB — ensures consistent colour depth for the API.
-        2. Contrast boost — increases ink-to-background separation so faint
-           marks are more visually distinct.
-        3. Unsharp mask — sharpens stroke edges without introducing noise,
-           helping the model distinguish small diacritic marks from background.
-
-    Args:
-        image (PIL.Image.Image): The raw image loaded from disk.
-
-    Returns:
-        PIL.Image.Image: The enhanced image, ready to be sent to the OCR model.
-    """
-    # 1. Normalise colour mode
-    if image.mode != "RGB":
-        image = image.convert("RGB")
-
-    # 2. Mild contrast boost (1.0 = original, 1.4 = 40% more contrast)
-    image = PIL.ImageEnhance.Contrast(image).enhance(1.4)
-
-    # 3. Unsharp mask to accentuate fine stroke edges (radius, percent, threshold)
-    image = image.filter(PIL.ImageFilter.UnsharpMask(radius=1.5, percent=120, threshold=3))
-
-    return image
 
 class ConfidenceLevel(str, Enum):
     """Discrete confidence levels returned by the model's self-assessment."""
