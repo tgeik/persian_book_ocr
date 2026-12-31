@@ -19,7 +19,7 @@ def join_pages(pages: list, sentence_enders: tuple = ('.', '!', '؟', ':', '"', 
     if not pages:
         return ""
     
-    page_texts = [p["content"] for p in pages]
+    page_texts = [p["content"].replace("\\*", "*") for p in pages]
     final_text = page_texts[0].strip()
     
     for i in range(1, len(page_texts)):

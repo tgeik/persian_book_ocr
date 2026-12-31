@@ -23,6 +23,19 @@ body {
   cursor: pointer;
 }
 
+.toolbar button.fmt-btn {
+  min-width: 34px;
+  padding: 6px 10px;
+}
+
+.toolbar button.fmt-bold {
+  font-weight: bold;
+}
+
+.toolbar button.fmt-italic {
+  font-style: italic;
+}
+
 .status-message {
   font-size: 14px;
   font-family: sans-serif;
@@ -36,12 +49,41 @@ body {
   color: #b00020;
 }
 
-img {
+.image-wrap {
+  position: relative;
   float: left;
-  border: 1px solid #555;
   margin-right: 30px;
   margin-left: 10%;
   width: 30%;
+}
+
+.image-wrap img {
+  display: block;
+  width: 100%;
+  border: 1px solid #555;
+}
+
+.bbox-overlay {
+  position: absolute;
+  display: none;
+  border: 2px solid #e65100;
+  background: rgba(255, 193, 7, 0.25);
+  pointer-events: none;
+  box-sizing: border-box;
+  border-radius: 2px;
+}
+
+.unsure-word {
+  background: rgba(255, 213, 79, 0.55);
+  border-bottom: 2px solid #e65100;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.row.checked .unsure-word {
+  background: transparent;
+  border-bottom: none;
+  cursor: text;
 }
 
 .box {

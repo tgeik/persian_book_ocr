@@ -47,12 +47,16 @@ def render_review_html(pages: list[dict], book_title: str) -> str:
             with html.div(klass="toolbar"):
                 html.button(_t="Save", id="saveButton", type="button", onclick="saveFile()")
                 html.button(_t="Stitch to TXT", id="stitchButton", type="button", onclick="stitchFile()")
+                html.button(_t="B", id="boldButton", type="button", klass="fmt-btn fmt-bold", title="Bold (Ctrl+B)", onmousedown="event.preventDefault()", onclick="formatSelection('bold')")
+                html.button(_t="I", id="italicButton", type="button", klass="fmt-btn fmt-italic", title="Italic (Ctrl+I)", onmousedown="event.preventDefault()", onclick="formatSelection('italic')")
                 html.span("", id="statusMessage", klass="status-message")
             for page in pages:
                 page_id = page["id"]
                 image_filename = page.get("image_filename", f"{page_id}.jpg")
                 with html.div(id=page_id, klass="row"):
-                    html.img(src=f"/images/{quote(image_filename)}")
+                    with html.div(klass="image-wrap"):
+                        html.img(src=f"/images/{quote(image_filename)}")
+                        html.div(klass="bbox-overlay")
                     html.div(klass="box", contenteditable="true")
                     with html.label(klass="proofread-label"):
                         html.input(
