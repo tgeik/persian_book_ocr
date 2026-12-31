@@ -36,6 +36,8 @@ def main():
                         help="Environment variable name for the API key. Default: 'GEMINI_API_KEY'")
     
     # Model configuration
+    parser.add_argument("--backend", type=str, default="local", choices=["local", "gemini"],
+                        help="OCR backend: 'local' (offline ketab-ocr layout + khatkhan) or 'gemini'. Default: 'local'")
     parser.add_argument("--primary-model", type=str, default="gemini-3.1-flash-lite",
                         help="Primary OCR model. Default: 'gemini-3.1-flash-lite'")
     parser.add_argument("--fallback-model", type=str, default="gemini-3.1-pro-preview",
@@ -84,7 +86,8 @@ def main():
         ocr_rules_file=args.ocr_rules,
         cleanup_rules_file=args.cleanup_rules,
         use_hazm=args.use_hazm,
-        enhance_image=args.enhance_image
+        enhance_image=args.enhance_image,
+        backend=args.backend,
     )
 
 

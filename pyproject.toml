@@ -16,7 +16,11 @@ dependencies = [
     "scipy",
     "hazm",
     "airium",
-    "pymupdf"
+    "pymupdf",
+    "khatkhan",
+    "ketab-ocr",
+    "huggingface-hub",
+    "opencv-python-headless"
 ]
 
 [tool.setuptools.packages.find]

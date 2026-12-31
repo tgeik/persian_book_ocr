@@ -3,8 +3,9 @@
 A robust, resumable, and cost-efficient Python package for converting scanned Persian books (images) into clean, structured text using the new `google.genai` SDK.
 
 ## Features
-- **Smart Model Routing**: Uses the ultra-cheap `gemini-3.1-flash-lite` by default and only falls back to `gemini-3.1-pro-preview` if the model's self-assessed confidence is too low. This is done via **Semantic Self-Assessment**: a structured JSON schema forces the model to return a confidence classification (`HIGH`, `MEDIUM`, or `LOW`) alongside the transcription, which works across the entire Gemini 3.1 family including Flash-Lite.
-- **Image Preprocessing**: Pre-filters scanned images with contrast enhancement and edge-sharpening prior to OCR, improving recognition of subtle stroke details and faint diacritics (like Hamza marks).
+- **Local CPU OCR by Default (`ketab-ocr` Layout + `khatkhan` Reader)**: Runs 100% offline on CPU at $0 API cost, combining `ketab-ocr` RT-DETRv2 layout detection (`heading`, `page_header`, `page_footer`, `footnote`) with `khatkhan` Persian line recognition, word-level uncertainty spans, and coordinate-based paragraph reconstruction.
+- **Optional Gemini Vision & Smart Routing (`--backend gemini`)**: Uses `gemini-3.1-flash-lite` with `gemini-3.1-pro-preview` fallback for ultra-noisy scans or `*italic*`/`**bold**` styling.
+- **Auto Image Preprocessing**: Automatically detects and fixes dark scanner borders, thin-paper bleed-through / uneven lighting, and tilted pages (`deskew`) before OCR, plus contrast & edge sharpening.
 - **Self-Contained Rule Bundling**: System instructions (`rules_ocr.txt` and `rules_cleanup.txt`) are now packaged inside `persian_book_ocr`, requiring no external path setups out-of-the-box while still allowing custom rule overrides.
 - **Resumable State**: Saves intermediate outputs (`pages.json`). If the script is interrupted on page 300 of 500, restarting it will instantly resume from page 301.
 - **Context-Aware Batched Cleanup**: Runs a secondary pass using `gemini-2.5-flash` in batches of 10 pages at a time to fix OCR formatting errors. It uses the tail of the previous batch as context to ensure seamless flow across page breaks.
@@ -91,7 +92,8 @@ persian-ocr "C:/path/to/book_images" \
 - `-t, --title`: Optional book label. (Default: `"Book"`)
 - `--api-key`: Direct Gemini API key string.
 - `--env-var`: Environment variable name for API key. (Default: `"GEMINI_API_KEY"`)
-- `--primary-model`: Primary OCR model. (Default: `"gemini-3.1-flash-lite"`)
+- `--backend`: OCR backend: `local` (offline `ketab-ocr` layout + `khatkhan` reader, $0 cost) or `gemini` (Gemini Vision). (Default: `"local"`)
+- `--primary-model`: Primary Gemini OCR model (when `--backend gemini`). (Default: `"gemini-3.1-flash-lite"`)
 - `--fallback-model`: Fallback OCR model. (Default: `"gemini-3.1-pro-preview"`)
 - `--min-confidence`: Confidence threshold to trigger fallback (`HIGH`, `MEDIUM`, `LOW`). (Default: `"MEDIUM"`)
 - `--cleanup-model`: Model used for cleanup pass. (Default: `"gemini-2.5-flash"`)
@@ -117,7 +119,7 @@ If your images are in a different folder than the JSON output, pass `--images`:
 persian-ocr-review "C:/path/to/output_folder" --images "C:/path/to/book_images"
 ```
 
-This opens a local browser UI where you can edit text, mark pages as proofread, save directly back to `pages_cleaned.json` (or `pages.json`), and click **Stitch to TXT** to regenerate `booktext.txt` without re-running OCR.
+This opens a local browser UI where you can edit text, mark pages as proofread, **hover/click highlighted uncertain words to see their bounding box on the scan**, save directly back to `pages_cleaned.json` (or `pages.json`), and click **Stitch to TXT** to regenerate `booktext.txt` without re-running OCR.
 
 ### Review CLI Arguments Reference
 - `book_folder` (Required positional): Path to the book output folder containing `pages_cleaned.json` or `pages.json`.

@@ -3,6 +3,7 @@ import json
 
 from .client import get_client
 from .ocr import process_directory
+from .local_ocr import process_directory_local
 from .cleanup import process_cleanup
 from .stitcher import join_pages
 from ._term import c, style, confidence_color, print_header, print_summary_table
@@ -31,7 +32,8 @@ def process_book(
     ocr_rules_file: str | Path = None,   # defaults to persian_book_ocr/rules_ocr.txt
     cleanup_rules_file: str | Path = None,  # defaults to persian_book_ocr/rules_cleanup.txt
     use_hazm: bool = True,
-    enhance_image: bool = True
+    enhance_image: bool = True,
+    backend: str = "local",
 ):
     """
     The main orchestrator for the Persian Book OCR pipeline.
@@ -74,7 +76,8 @@ def process_book(
     if cleanup_rules_file is None:
         cleanup_rules_file = _pkg / "rules_cleanup.txt"
     
-    client = get_client(api_key=api_key, env_var=env_var)
+    need_gemini = (backend == "gemini") or run_cleanup
+    client = get_client(api_key=api_key, env_var=env_var) if need_gemini else None
     
     ocr_instr = load_instructions(Path(ocr_rules_file))
     cleanup_instr = load_instructions(Path(cleanup_rules_file))
@@ -95,24 +98,34 @@ def process_book(
     
     # 1. OCR Phase
     print_header(f"OCR Phase  ·  {image_dir.name}")
-    print(style.info(f"Primary model  : {c.BOLD}{ocr_model_primary}{c.RESET}"))
-    print(style.info(f"Fallback model : {c.BOLD}{ocr_model_fallback}{c.RESET}"))
-    print(style.info(f"Min confidence : {confidence_color(min_confidence)}"))
-    print(style.info(f"Service tier   : {c.BOLD}{'FLEX' if use_flex else 'STANDARD'}{c.RESET}"))
-    print()
-    
-    pages, stats = process_directory(
-        client=client, 
-        image_dir=image_dir, 
-        output_json=pages_json_path, 
-        instructions=ocr_instr, 
-        primary_model=ocr_model_primary,
-        fallback_model=ocr_model_fallback,
-        use_flex=use_flex,
-        normalizer=normalizer,
-        min_confidence=min_confidence,
-        enhance_image=enhance_image
-    )
+    if backend == "local":
+        print(style.info(f"Backend        : {c.BOLD}local (ketab-ocr layout + khatkhan){c.RESET}"))
+        print()
+        pages, stats = process_directory_local(
+            image_dir=image_dir,
+            output_json=pages_json_path,
+            normalizer=normalizer,
+            enhance_image=enhance_image,
+        )
+    else:
+        print(style.info(f"Primary model  : {c.BOLD}{ocr_model_primary}{c.RESET}"))
+        print(style.info(f"Fallback model : {c.BOLD}{ocr_model_fallback}{c.RESET}"))
+        print(style.info(f"Min confidence : {confidence_color(min_confidence)}"))
+        print(style.info(f"Service tier   : {c.BOLD}{'FLEX' if use_flex else 'STANDARD'}{c.RESET}"))
+        print()
+        
+        pages, stats = process_directory(
+            client=client, 
+            image_dir=image_dir, 
+            output_json=pages_json_path, 
+            instructions=ocr_instr, 
+            primary_model=ocr_model_primary,
+            fallback_model=ocr_model_fallback,
+            use_flex=use_flex,
+            normalizer=normalizer,
+            min_confidence=min_confidence,
+            enhance_image=enhance_image
+        )
     
     # ── OCR Summary ──────────────────────────────────────────────────────
     total       = stats.pop("__total__", 0)
